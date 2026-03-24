@@ -19,6 +19,7 @@ import '../styles/global.css';
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		
 		<script is:inline>
 			(function() {
 				const theme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -29,17 +30,22 @@ import '../styles/global.css';
 				}
 			})();
 		</script>
+		
 		<script>
-      // Register all @andersseen web components
-      import '@andersseen/web-components/components/all';
-      import '@andersseen/web-components/dist/web-components/web-components.css';
-      import { registerIcons, COMPONENT_ICONS } from '@andersseen/icon';
-      registerIcons(COMPONENT_ICONS);
+			// Register all @andersseen web components for client-side use
+			import '@andersseen/web-components';
+			import '@andersseen/web-components/dist/web-components/web-components.css';
+			import { registerIcons, COMPONENT_ICONS } from '@andersseen/icon';
+			
+			// Register icons globally
+			registerIcons(COMPONENT_ICONS);
 		</script>
 	</head>
-	<body>
+	<body class="bg-background text-foreground antialiased selection:bg-primary/10">
 		<Navbar />
-		<slot />
+		<main class="min-h-[calc(100vh-64px)]">
+			<slot />
+		</main>
 	</body>
 </html>
 

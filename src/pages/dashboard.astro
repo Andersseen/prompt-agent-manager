@@ -4,7 +4,8 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout title="Dashboard - AI Prompt Manager" description="Manage your AI prompts and agent configurations">
 	<and-toast id="toaster"></and-toast>
-	<and-modal id="delete-modal" class="hidden">
+	
+	<and-modal id="delete-modal">
 		<div class="p-6">
 			<h2 class="mb-4 text-2xl font-bold">Confirm Delete</h2>
 			<p class="mb-6 text-muted-foreground">
@@ -21,165 +22,192 @@ import Layout from '../layouts/Layout.astro';
 		</div>
 	</and-modal>
 
-	<div class="min-h-screen bg-background text-foreground">
-
-		<main class="mx-auto max-w-7xl px-6 py-8">
-			<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div>
-					<h2 class="text-3xl font-bold">Your Prompts & Agents</h2>
-					<p class="mt-1 text-muted-foreground" id="items-count">Loading...</p>
-				</div>
-				<and-button id="new-prompt-btn" variant="default">
-					<and-icon slot="start" name="plus" size="18"></and-icon>
-					New Prompt
-				</and-button>
-			</div>
-
-			<div class="mb-6">
-				<and-tabs id="filter-tabs" default-value="all">
-					<and-tabs-list>
-						<and-tabs-trigger value="all">
-							<and-icon slot="start" name="grid" size="16"></and-icon>
-							All
-						</and-tabs-trigger>
-						<and-tabs-trigger value="prompt">
-							<and-icon slot="start" name="file-text" size="16"></and-icon>
-							Prompts
-						</and-tabs-trigger>
-						<and-tabs-trigger value="agent">
-							<and-icon slot="start" name="cpu" size="16"></and-icon>
-							Agents
-						</and-tabs-trigger>
-					</and-tabs-list>
-				</and-tabs>
-			</div>
-
-			<div id="prompts-container" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-			</div>
-
-			<div id="empty-state" class="hidden py-32 text-center">
-				<div class="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-secondary">
-					<and-icon name="inbox" size="48" class="text-muted-foreground"></and-icon>
-				</div>
-				<h3 class="mb-2 text-xl font-semibold">No prompts yet</h3>
-				<p class="mb-6 text-muted-foreground">
-					Get started by creating your first AI prompt or agent configuration.
+	<div class="py-12 px-4 sm:px-6 lg:px-8">
+		<header class="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+			<div>
+				<h1 class="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+					Quick <span class="text-primary italic">Prompts</span>
+				</h1>
+				<p class="mt-3 text-lg text-muted-foreground" id="items-count">
+					Loading your workspace...
 				</p>
-				<and-button id="empty-new-btn" variant="default" size="lg">
-					<and-icon slot="start" name="plus" size="18"></and-icon>
-					Create Your First Prompt
+			</div>
+			<div class="flex gap-3">
+				<and-button id="new-prompt-btn" variant="default" size="lg" class="shadow-lg shadow-primary/20">
+					<and-icon slot="start" name="plus" size="20"></and-icon>
+					Create New
 				</and-button>
 			</div>
-		</main>
+		</header>
+
+		<section class="mb-8 overflow-x-auto pb-2">
+			<and-tabs id="filter-tabs" value="all">
+				<and-tabs-list class="inline-flex">
+					<and-tabs-trigger value="all" class="px-6">
+						<and-icon slot="start" name="grid" size="18"></and-icon>
+						All Items
+					</and-tabs-trigger>
+					<and-tabs-trigger value="prompt" class="px-6">
+						<and-icon slot="start" name="file-text" size="18"></and-icon>
+						Prompts
+					</and-tabs-trigger>
+					<and-tabs-trigger value="agent" class="px-6">
+						<and-icon slot="start" name="cpu" size="18"></and-icon>
+						Agents
+					</and-tabs-trigger>
+				</and-tabs-list>
+			</and-tabs>
+		</section>
+
+		<div id="prompts-container" class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+			<!-- Cards will be rendered here -->
+		</div>
+
+		<div id="empty-state" class="hidden flex flex-col items-center justify-center py-24 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+			<div class="relative mb-8">
+				<div class="absolute -inset-4 rounded-full bg-primary/5 blur-2xl"></div>
+				<div class="relative flex h-32 w-32 items-center justify-center rounded-3xl bg-secondary shadow-inner">
+					<and-icon name="coffee" size="56" class="text-primary/40"></and-icon>
+				</div>
+			</div>
+			<h2 class="text-2xl font-bold tracking-tight">Your vault is empty</h2>
+			<p class="mt-3 max-w-xs text-muted-foreground">
+				Start organizing your AI workflows by creating your first prompt or agent configuration.
+			</p>
+			<and-button id="empty-new-btn" variant="default" size="lg" class="mt-10">
+				<and-icon slot="start" name="sparkles" size="18"></and-icon>
+				Get Started
+			</and-button>
+		</div>
 	</div>
 
 	<script>
-		import { getAllPrompts, getPromptsByType, deletePrompt, type Prompt, type PromptType } from '../db/operations';
+		import DBService from '../services/dbService';
+		import type { Prompt, PromptType } from '../db/database';
 
 		let allPrompts: Prompt[] = [];
 		let currentFilter: 'all' | PromptType = 'all';
 		let promptToDelete: number | null = null;
 
-		async function loadPrompts() {
+		const container = document.getElementById('prompts-container');
+		const emptyState = document.getElementById('empty-state');
+		const itemsCount = document.getElementById('items-count');
+		const toaster = document.getElementById('toaster') as any;
+		const deleteModal = document.getElementById('delete-modal') as any;
+
+		async function init() {
+			await loadData();
+			setupEventListeners();
+		}
+
+		async function loadData() {
 			try {
-				allPrompts = await getAllPrompts();
-				renderPrompts();
+				allPrompts = await DBService.getAllPrompts();
+				render();
 			} catch (error) {
-				console.error('Error loading prompts:', error);
-				const toaster = document.getElementById('toaster') as any;
-				await toaster?.present('Failed to load prompts', 'error');
+				console.error('Failed to load prompts:', error);
+				await toaster?.present('Error loading prompts', 'destructive');
 			}
 		}
 
-		function renderPrompts() {
-			const container = document.getElementById('prompts-container');
-			const emptyState = document.getElementById('empty-state');
-			const itemsCount = document.getElementById('items-count');
-
+		function render() {
 			if (!container || !emptyState || !itemsCount) return;
 
-			const filteredPrompts = currentFilter === 'all'
-				? allPrompts
+			const filtered = currentFilter === 'all' 
+				? allPrompts 
 				: allPrompts.filter(p => p.type === currentFilter);
 
-			if (filteredPrompts.length === 0) {
+			// Update Count
+			const promptCount = allPrompts.filter(p => p.type === 'prompt').length;
+			const agentCount = allPrompts.filter(p => p.type === 'agent').length;
+			itemsCount.innerHTML = `You have <span class="font-semibold text-foreground">${promptCount}</span> prompts and <span class="font-semibold text-foreground">${agentCount}</span> agents saved locally.`;
+
+			if (filtered.length === 0) {
+				container.innerHTML = '';
 				container.classList.add('hidden');
 				emptyState.classList.remove('hidden');
-				itemsCount.textContent = 'No items found';
 				return;
 			}
 
 			container.classList.remove('hidden');
 			emptyState.classList.add('hidden');
-			itemsCount.textContent = `${filteredPrompts.length} ${filteredPrompts.length === 1 ? 'item' : 'items'}`;
 
-			container.innerHTML = filteredPrompts
-				.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-				.map(prompt => createPromptCard(prompt))
-				.join('');
+			container.innerHTML = filtered.map(prompt => `
+				<and-card variant="elevated" class="group h-full transition-all hover:-translate-y-1 hover:shadow-xl">
+					<and-card-header>
+						<div class="mb-4 flex items-center justify-between">
+							<and-badge variant="${prompt.type === 'agent' ? 'secondary' : 'outline'}" class="capitalize">
+								<and-icon name="${prompt.type === 'agent' ? 'cpu' : 'file-text'}" size="12" class="mr-1"></and-icon>
+								${prompt.type}
+							</and-badge>
+							<span class="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+								${new Date(prompt.createdAt).toLocaleDateString()}
+							</span>
+						</div>
+						<and-card-title class="line-clamp-1 text-xl font-bold leading-none tracking-tight">
+							${escapeHtml(prompt.title)}
+						</and-card-title>
+					</and-card-header>
+					<and-card-content class="mt-4">
+						<p class="line-clamp-4 text-sm leading-relaxed text-muted-foreground">
+							${escapeHtml(prompt.content)}
+						</p>
+					</and-card-content>
+					<and-card-footer class="mt-auto flex gap-2 pt-6">
+						<and-button id="edit-${prompt.id}" variant="outline" size="sm" class="flex-1">
+							<and-icon name="edit-3" size="14" class="mr-2"></and-icon>
+							Edit
+						</and-button>
+						<and-button id="delete-${prompt.id}" variant="ghost" size="sm" class="text-muted-foreground hover:text-destructive">
+							<and-icon name="trash-2" size="14"></and-icon>
+						</and-button>
+					</and-card-footer>
+				</and-card>
+			`).join('');
 
-			filteredPrompts.forEach(prompt => {
-				const editBtn = document.getElementById(`edit-${prompt.id}`);
-				const deleteBtn = document.getElementById(`delete-${prompt.id}`);
-
-				editBtn?.addEventListener('andButtonClick', () => {
+			// Add event listeners to dynamically created elements
+			filtered.forEach(prompt => {
+				document.getElementById(`edit-${prompt.id}`)?.addEventListener('click', () => {
 					window.location.href = `/editor/edit?id=${prompt.id}`;
 				});
-
-				deleteBtn?.addEventListener('andButtonClick', () => {
+				document.getElementById(`delete-${prompt.id}`)?.addEventListener('click', () => {
 					promptToDelete = prompt.id!;
-					const modal = document.getElementById('delete-modal') as any;
-					if (modal) modal.open = true;
+					if (deleteModal) deleteModal.open = true;
 				});
 			});
 		}
 
-		function createPromptCard(prompt: Prompt): string {
-			const date = new Date(prompt.createdAt).toLocaleDateString('en-US', {
-				year: 'numeric',
-				month: 'short',
-				day: 'numeric',
+		function setupEventListeners() {
+			document.getElementById('new-prompt-btn')?.addEventListener('click', () => {
+				window.location.href = '/editor';
 			});
 
-			const contentPreview = prompt.content.length > 150
-				? prompt.content.substring(0, 150) + '...'
-				: prompt.content;
+			document.getElementById('empty-new-btn')?.addEventListener('click', () => {
+				window.location.href = '/editor';
+			});
 
-			const badgeVariant = prompt.type === 'agent' ? 'secondary' : 'outline';
-			const typeColor = prompt.type === 'agent' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground';
+			document.getElementById('filter-tabs')?.addEventListener('andTabChange', (e: any) => {
+				currentFilter = e.detail;
+				render();
+			});
 
-			return `
-				<and-card variant="elevated" padded>
-					<and-card-header>
-						<div class="mb-3 flex items-start justify-between">
-							<and-card-title class="text-lg font-bold">${escapeHtml(prompt.title)}</and-card-title>
-							<and-badge variant="${badgeVariant}" class="${typeColor} capitalize">
-								${prompt.type}
-							</and-badge>
-						</div>
-						<and-card-description>
-							<div class="flex items-center gap-2 text-xs text-muted-foreground">
-								<and-icon name="calendar" size="14"></and-icon>
-								${date}
-							</div>
-						</and-card-description>
-					</and-card-header>
-					<and-card-content class="mt-2">
-						<p class="line-clamp-3 text-sm text-muted-foreground leading-relaxed">${escapeHtml(contentPreview)}</p>
-					</and-card-content>
-					<and-card-footer class="mt-4 pt-4 border-t border-border">
-						<div class="flex gap-2 w-full">
-							<and-button id="edit-${prompt.id}" variant="outline" size="sm" class="flex-1">
-								<and-icon slot="start" name="edit-2" size="14"></and-icon>
-								Edit
-							</and-button>
-							<and-button id="delete-${prompt.id}" variant="destructive" size="sm">
-								<and-icon name="trash-2" size="14"></and-icon>
-							</and-button>
-						</div>
-					</and-card-footer>
-				</and-card>
-			`;
+			document.getElementById('cancel-delete-btn')?.addEventListener('click', () => {
+				if (deleteModal) deleteModal.open = false;
+				promptToDelete = null;
+			});
+
+			document.getElementById('confirm-delete-btn')?.addEventListener('click', async () => {
+				if (promptToDelete) {
+					try {
+						await DBService.deletePrompt(promptToDelete);
+						if (deleteModal) deleteModal.open = false;
+						await toaster?.present('Item removed successfully', 'success');
+						await loadData();
+					} catch (error) {
+						await toaster?.present('Failed to delete item', 'destructive');
+					}
+				}
+			});
 		}
 
 		function escapeHtml(text: string): string {
@@ -188,54 +216,20 @@ import Layout from '../layouts/Layout.astro';
 			return div.innerHTML;
 		}
 
-		document.getElementById('new-prompt-btn')?.addEventListener('andButtonClick', () => {
-			window.location.href = '/editor';
-		});
-
-		document.getElementById('empty-new-btn')?.addEventListener('andButtonClick', () => {
-			window.location.href = '/editor';
-		});
-
-		const filterTabs = document.getElementById('filter-tabs');
-		filterTabs?.addEventListener('andTabChange', (e: any) => {
-			currentFilter = e.detail as 'all' | PromptType;
-			renderPrompts();
-		});
-
-		document.getElementById('cancel-delete-btn')?.addEventListener('andButtonClick', () => {
-			const modal = document.getElementById('delete-modal') as any;
-			if (modal) modal.open = false;
-			promptToDelete = null;
-		});
-
-		document.getElementById('confirm-delete-btn')?.addEventListener('andButtonClick', async () => {
-			if (promptToDelete !== null) {
-				try {
-					await deletePrompt(promptToDelete);
-					const modal = document.getElementById('delete-modal') as any;
-					if (modal) modal.open = false;
-
-					const toaster = document.getElementById('toaster') as any;
-					await toaster?.present('Prompt deleted successfully', 'success');
-
-					promptToDelete = null;
-					await loadPrompts();
-				} catch (error) {
-					console.error('Error deleting prompt:', error);
-					const toaster = document.getElementById('toaster') as any;
-					await toaster?.present('Failed to delete prompt', 'error');
-				}
-			}
-		});
-
-		loadPrompts();
+		init();
 	</script>
 </Layout>
 
 <style>
-	.line-clamp-3 {
+	.line-clamp-1 {
 		display: -webkit-box;
-		-webkit-line-clamp: 3;
+		-webkit-line-clamp: 1;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.line-clamp-4 {
+		display: -webkit-box;
+		-webkit-line-clamp: 4;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}

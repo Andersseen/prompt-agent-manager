@@ -5,98 +5,110 @@ import Layout from '../../layouts/Layout.astro';
 <Layout title="Edit Prompt - AI Prompt Manager" description="Edit your AI prompt or agent configuration">
 	<and-toast id="toaster"></and-toast>
 
-	<div class="min-h-screen bg-slate-50">
+	<div class="py-12 px-4 sm:px-6 lg:px-8">
+		<main class="mx-auto max-w-4xl">
+			<header class="mb-10 flex items-center justify-between">
+				<div>
+					<and-button href="/dashboard" variant="ghost" size="sm" class="mb-4">
+						<and-icon slot="start" name="arrow-left" size="14"></and-icon>
+						Back to Dashboard
+					</and-button>
+					<h1 class="text-3xl font-bold tracking-tight">Edit <span class="text-primary italic">Configuration</span></h1>
+				</div>
+			</header>
 
-		<main class="mx-auto max-w-5xl px-6 py-8">
-			<div id="loading-state" class="text-center py-12">
-				<div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent"></div>
-				<p class="mt-4 text-slate-600">Loading prompt...</p>
+			<div id="loading-state" class="flex flex-col items-center justify-center py-20">
+				<div class="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+				<p class="mt-4 text-muted-foreground animate-pulse">Retrieving your data...</p>
 			</div>
 
 			<div id="error-state" class="hidden">
-				<and-card variant="elevated" padded>
-					<and-card-content>
-						<div class="text-center py-12">
-							<div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-								<and-icon name="alert-circle" size="32" color="hsl(0, 84%, 60%)"></and-icon>
-							</div>
-							<h2 class="mb-2 text-xl font-semibold text-slate-900">Prompt Not Found</h2>
-							<p class="mb-6 text-slate-600">The prompt you're looking for doesn't exist or has been deleted.</p>
-							<and-button href="/dashboard" variant="default">
-								<and-icon slot="start" name="arrow-left" size="18"></and-icon>
-								Back to Dashboard
-							</and-button>
-						</div>
-					</and-card-content>
+				<and-card variant="elevated" class="border-destructive/20 bg-destructive/5 text-center p-12">
+					<div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
+						<and-icon name="alert-circle" size="32" class="text-destructive"></and-icon>
+					</div>
+					<h2 class="text-xl font-bold">Item Not Found</h2>
+					<p class="mt-2 text-muted-foreground">The configuration you're trying to edit doesn't exist or was removed.</p>
+					<and-button href="/dashboard" variant="default" class="mt-8">
+						Return to Dashboard
+					</and-button>
 				</and-card>
 			</div>
 
-			<and-card id="editor-card" variant="elevated" padded class="hidden">
-				<and-card-content>
-					<form id="prompt-form" class="space-y-6">
-						<div>
-							<label for="title-input" class="mb-2 block text-sm font-medium text-slate-900">
+			<and-card id="editor-card" variant="elevated" class="hidden overflow-hidden border-none shadow-2xl shadow-primary/5">
+				<and-card-content class="p-8">
+					<form id="prompt-form" class="space-y-8">
+						<div class="space-y-2">
+							<label for="title-input" class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
 								Title
 							</label>
 							<and-input
 								id="title-input"
 								type="text"
-								placeholder="Enter a descriptive title..."
+								placeholder="e.g., Python Code Refactor Specialist"
 								required
-								custom-class="w-full"
+								class="block w-full"
 							></and-input>
 						</div>
 
-						<div>
-							<label class="mb-2 block text-sm font-medium text-slate-900">
-								Type
+						<div class="space-y-4">
+							<label class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+								Configuration Type
 							</label>
-							<div class="flex gap-4">
-								<label class="flex cursor-pointer items-center gap-2">
-									<input type="radio" name="type" value="prompt" class="h-4 w-4 text-blue-600" />
-									<span class="flex items-center gap-2 text-sm text-slate-700">
-										<and-icon name="file-text" size="16"></and-icon>
-										Prompt
-									</span>
+							<div class="flex flex-wrap gap-4">
+								<label class="relative flex cursor-pointer items-center gap-3 rounded-xl border border-secondary bg-secondary/30 px-6 py-4 transition-all hover:bg-secondary/50 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+									<input type="radio" name="type" value="prompt" class="h-4 w-4 border-primary text-primary focus:ring-primary/20" />
+									<div class="flex items-center gap-3">
+										<and-icon name="file-text" size="20" class="text-primary"></and-icon>
+										<div class="flex flex-col text-sm">
+											<span class="font-bold">Prompt</span>
+											<span class="text-xs text-muted-foreground">Single instruction block</span>
+										</div>
+									</div>
 								</label>
-								<label class="flex cursor-pointer items-center gap-2">
-									<input type="radio" name="type" value="agent" class="h-4 w-4 text-blue-600" />
-									<span class="flex items-center gap-2 text-sm text-slate-700">
-										<and-icon name="cpu" size="16"></and-icon>
-										Agent
-									</span>
+								<label class="relative flex cursor-pointer items-center gap-3 rounded-xl border border-secondary bg-secondary/30 px-6 py-4 transition-all hover:bg-secondary/50 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+									<input type="radio" name="type" value="agent" class="h-4 w-4 border-primary text-primary focus:ring-primary/20" />
+									<div class="flex items-center gap-3">
+										<and-icon name="cpu" size="20" class="text-primary"></and-icon>
+										<div class="flex flex-col text-sm">
+											<span class="font-bold">Agent</span>
+											<span class="text-xs text-muted-foreground">System persona & tools</span>
+										</div>
+									</div>
 								</label>
 							</div>
 						</div>
 
-						<div>
-							<div class="mb-2 flex items-center justify-between">
-								<label for="content-textarea" class="block text-sm font-medium text-slate-900">
+						<div class="space-y-2">
+							<div class="flex items-center justify-between">
+								<label for="content-textarea" class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
 									Content
 								</label>
-								<and-tooltip content="Markdown formatting is supported" placement="left">
-									<and-badge variant="outline">
-										<and-icon slot="start" name="info" size="12"></and-icon>
-										Markdown
+								<and-tooltip content="Markdown is supported" placement="top">
+									<and-badge variant="outline" class="cursor-help bg-background px-2 py-0 text-[10px]">
+										MD Supported
 									</and-badge>
 								</and-tooltip>
 							</div>
-							<textarea
-								id="content-textarea"
-								placeholder="Write your prompt or agent configuration here..."
-								rows="16"
-								required
-								class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-							></textarea>
+							<div class="group relative">
+								<div class="absolute -inset-0.5 rounded-xl bg-gradient-to-br from-primary/20 to-transparent opacity-0 transition-opacity group-focus-within:opacity-100"></div>
+								<textarea
+									id="content-textarea"
+									placeholder="Write your prompt or agent configuration here..."
+									rows="14"
+									required
+									class="relative w-full rounded-xl border border-border bg-background px-5 py-4 text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:outline-none focus:ring-4 focus:ring-primary/5"
+								></textarea>
+							</div>
 						</div>
 
-						<div class="flex justify-end gap-3 pt-4">
-							<and-button type="button" id="cancel-btn" variant="outline">
+						<div class="flex justify-end gap-4 pt-6 border-t border-border/50">
+							<and-button type="button" id="cancel-btn" variant="outline" size="lg">
 								Cancel
 							</and-button>
-							<and-button type="submit" id="save-btn" variant="default" loading={false}>
+							<and-button type="submit" id="save-btn" variant="default" size="lg" class="min-w-32 shadow-xl shadow-primary/20">
 								<and-icon slot="start" name="save" size="18"></and-icon>
-								Save Changes
+								Save changes
 							</and-button>
 						</div>
 					</form>
@@ -106,7 +118,7 @@ import Layout from '../../layouts/Layout.astro';
 	</div>
 
 	<script>
-		import { getPromptById, updatePrompt } from '../../db/operations';
+		import DBService from '../../services/dbService';
 
 		const form = document.getElementById('prompt-form') as HTMLFormElement;
 		const titleInput = document.getElementById('title-input') as any;
@@ -121,14 +133,14 @@ import Layout from '../../layouts/Layout.astro';
 		const urlParams = new URLSearchParams(window.location.search);
 		const promptId = parseInt(urlParams.get('id') || '');
 
-		async function loadPrompt() {
+		async function init() {
 			if (isNaN(promptId)) {
 				showError();
 				return;
 			}
 
 			try {
-				const prompt = await getPromptById(promptId);
+				const prompt = await DBService.getPromptById(promptId);
 
 				if (!prompt) {
 					showError();
@@ -163,14 +175,14 @@ import Layout from '../../layouts/Layout.astro';
 			const type = typeRadio?.value as 'prompt' | 'agent';
 
 			if (!title || !content) {
-				await toaster?.present('Please fill in all required fields', 'warning');
+				await toaster?.present('Title and Content are required', 'warning');
 				return;
 			}
 
 			try {
 				if (saveBtn) saveBtn.loading = true;
 
-				await updatePrompt(promptId, {
+				await DBService.updatePrompt(promptId, {
 					title,
 					type,
 					content,
@@ -180,36 +192,27 @@ import Layout from '../../layouts/Layout.astro';
 
 				setTimeout(() => {
 					window.location.href = '/dashboard';
-				}, 500);
+				}, 600);
 			} catch (error) {
 				console.error('Error updating prompt:', error);
-				await toaster?.present('Failed to update prompt', 'error');
+				await toaster?.present('Failed to update prompt', 'destructive');
 				if (saveBtn) saveBtn.loading = false;
 			}
 		});
 
-		cancelBtn?.addEventListener('andButtonClick', () => {
+		cancelBtn?.addEventListener('click', () => {
 			window.location.href = '/dashboard';
 		});
 
-		loadPrompt();
+		init();
 	</script>
 </Layout>
 
 <style>
 	textarea {
-		font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
-		font-size: 14px;
-		line-height: 1.6;
-	}
-
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
-	.animate-spin {
-		animation: spin 1s linear infinite;
+		font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+		font-size: 0.925rem;
+		line-height: 1.7;
+		resize: vertical;
 	}
 </style>
