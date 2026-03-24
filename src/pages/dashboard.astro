@@ -22,26 +22,6 @@ import Layout from '../layouts/Layout.astro';
 	</and-modal>
 
 	<div class="min-h-screen bg-slate-50">
-		<nav class="border-b border-slate-200 bg-white">
-			<div class="mx-auto max-w-7xl px-6 py-4">
-				<div class="flex items-center justify-between">
-					<div class="flex items-center gap-3">
-						<and-icon name="sparkles" size="28" color="hsl(222, 47%, 50%)"></and-icon>
-						<h1 class="text-2xl font-bold text-slate-900">AI Prompt Manager</h1>
-					</div>
-					<div class="flex items-center gap-3">
-						<and-button href="/" variant="ghost" size="sm">
-							<and-icon slot="start" name="home" size="18"></and-icon>
-							Home
-						</and-button>
-						<and-button id="new-prompt-btn" variant="default">
-							<and-icon slot="start" name="plus" size="18"></and-icon>
-							New Prompt
-						</and-button>
-					</div>
-				</div>
-			</div>
-		</nav>
 
 		<main class="mx-auto max-w-7xl px-6 py-8">
 			<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -139,7 +119,7 @@ import Layout from '../layouts/Layout.astro';
 				const deleteBtn = document.getElementById(`delete-${prompt.id}`);
 
 				editBtn?.addEventListener('andButtonClick', () => {
-					window.location.href = `/editor/${prompt.id}`;
+					window.location.href = `/editor/edit?id=${prompt.id}`;
 				});
 
 				deleteBtn?.addEventListener('andButtonClick', () => {

@@ -6,20 +6,6 @@ import Layout from '../../layouts/Layout.astro';
 	<and-toast id="toaster"></and-toast>
 
 	<div class="min-h-screen bg-slate-50">
-		<nav class="border-b border-slate-200 bg-white">
-			<div class="mx-auto max-w-5xl px-6 py-4">
-				<div class="flex items-center justify-between">
-					<div class="flex items-center gap-3">
-						<and-icon name="sparkles" size="28" color="hsl(222, 47%, 50%)"></and-icon>
-						<h1 class="text-2xl font-bold text-slate-900">Edit Prompt</h1>
-					</div>
-					<and-button href="/dashboard" variant="ghost" size="sm">
-						<and-icon slot="start" name="arrow-left" size="18"></and-icon>
-						Back to Dashboard
-					</and-button>
-				</div>
-			</div>
-		</nav>
 
 		<main class="mx-auto max-w-5xl px-6 py-8">
 			<div id="loading-state" class="text-center py-12">
@@ -132,8 +118,8 @@ import Layout from '../../layouts/Layout.astro';
 		const errorState = document.getElementById('error-state');
 		const editorCard = document.getElementById('editor-card');
 
-		const pathParts = window.location.pathname.split('/');
-		const promptId = parseInt(pathParts[pathParts.length - 1]);
+		const urlParams = new URLSearchParams(window.location.search);
+		const promptId = parseInt(urlParams.get('id') || '');
 
 		async function loadPrompt() {
 			if (isNaN(promptId)) {

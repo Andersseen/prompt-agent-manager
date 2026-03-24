@@ -1,4 +1,5 @@
 import { db, type Prompt, type PromptType } from './database';
+export { db, type Prompt, type PromptType };
 
 export async function getAllPrompts(): Promise<Prompt[]> {
   return await db.prompts.toArray();

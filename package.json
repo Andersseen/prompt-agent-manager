@@ -7,6 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:local": "wrangler pages dev ./dist",
+    "test": "vitest",
+    "test:e2e": "playwright test",
     "astro": "astro"
   },
   "dependencies": {
@@ -16,5 +19,11 @@
     "astro": "^5.2.5",
     "dexie": "^4.3.0",
     "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^25.5.0",
+    "vitest": "^4.1.1",
+    "wrangler": "^4.77.0"
   }
 }
