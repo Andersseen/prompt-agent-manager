@@ -1,4 +1,4 @@
-import { db, type Prompt, type PromptType } from '../db/database';
+import { db, PromptSchema, type Prompt, type PromptType } from '../db/database';
 
 export class DBService {
   /**
@@ -31,18 +31,28 @@ export class DBService {
    * Creates a new prompt or agent configuration.
    */
   static async createPrompt(prompt: Omit<Prompt, 'id'>): Promise<number> {
-    const newPrompt = {
+    const validated = PromptSchema.parse({
       ...prompt,
       createdAt: prompt.createdAt || new Date(),
-    };
-    return await db.prompts.add(newPrompt as Prompt);
+    });
+    return await db.prompts.add(validated as Prompt);
   }
 
   /**
    * Updates an existing prompt or agent configuration.
    */
   static async updatePrompt(id: number, updates: Partial<Omit<Prompt, 'id'>>): Promise<number> {
-    return await db.prompts.update(id, updates);
+    // For updates, we use partial validation or just check the fields being updated
+    // Simple approach: validate the merged object or use .partial()
+    const existing = await db.prompts.get(id);
+    if (!existing) throw new Error(`Prompt with id ${id} not found`);
+    
+    const validated = PromptSchema.parse({
+      ...existing,
+      ...updates,
+    });
+    
+    return await db.prompts.update(id, validated);
   }
 
   /**

@@ -134,50 +134,67 @@ import Layout from '../layouts/Layout.astro';
 			container.classList.remove('hidden');
 			emptyState.classList.add('hidden');
 
-			container.innerHTML = filtered.map(prompt => `
-				<and-card variant="elevated" class="group h-full transition-all hover:-translate-y-1 hover:shadow-xl">
-					<and-card-header>
-						<div class="mb-4 flex items-center justify-between">
-							<and-badge variant="${prompt.type === 'agent' ? 'secondary' : 'outline'}" class="capitalize">
-								<and-icon name="${prompt.type === 'agent' ? 'cpu' : 'file-text'}" size="12" class="mr-1"></and-icon>
-								${prompt.type}
-							</and-badge>
-							<span class="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
-								${new Date(prompt.createdAt).toLocaleDateString()}
-							</span>
-						</div>
-						<and-card-title class="line-clamp-1 text-xl font-bold leading-none tracking-tight">
-							${escapeHtml(prompt.title)}
-						</and-card-title>
-					</and-card-header>
-					<and-card-content class="mt-4">
-						<p class="line-clamp-4 text-sm leading-relaxed text-muted-foreground">
-							${escapeHtml(prompt.content)}
-						</p>
-					</and-card-content>
-					<and-card-footer class="mt-auto flex gap-2 pt-6">
-						<and-button id="edit-${prompt.id}" variant="outline" size="sm" class="flex-1">
-							<and-icon name="edit-3" size="14" class="mr-2"></and-icon>
-							Edit
-						</and-button>
-						<and-button id="delete-${prompt.id}" variant="ghost" size="sm" class="text-muted-foreground hover:text-destructive">
-							<and-icon name="trash-2" size="14"></and-icon>
-						</and-button>
-					</and-card-footer>
-				</and-card>
-			`).join('');
-
-			// Add event listeners to dynamically created elements
+			container.innerHTML = '';
 			filtered.forEach(prompt => {
-				document.getElementById(`edit-${prompt.id}`)?.addEventListener('click', () => {
+				const card = document.createElement('and-card');
+				card.setAttribute('variant', 'elevated');
+				card.className = 'group h-full transition-all hover:-translate-y-1 hover:shadow-xl';
+				
+				const header = document.createElement('and-card-header');
+				header.innerHTML = `
+					<div class="mb-4 flex items-center justify-between">
+						<and-badge variant="${prompt.type === 'agent' ? 'info' : 'secondary'}" class="capitalize">
+							<and-icon name="${prompt.type === 'agent' ? 'cpu' : 'file-text'}" size="12" class="mr-1"></and-icon>
+							${prompt.type}
+						</and-badge>
+						<span class="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+							${new Date(prompt.createdAt).toLocaleDateString()}
+						</span>
+					</div>
+					<and-card-title class="line-clamp-1 text-xl font-bold leading-none tracking-tight">
+						${escapeHtml(prompt.title)}
+					</and-card-title>
+				`;
+
+				const content = document.createElement('and-card-content');
+				content.className = 'mt-4';
+				content.innerHTML = `
+					<p class="line-clamp-4 text-sm leading-relaxed text-muted-foreground">
+						${escapeHtml(prompt.content)}
+					</p>
+				`;
+
+				const footer = document.createElement('and-card-footer');
+				footer.className = 'mt-auto flex gap-2 pt-6';
+				
+				const editBtn = document.createElement('and-button');
+				editBtn.setAttribute('variant', 'outline');
+				editBtn.setAttribute('size', 'sm');
+				editBtn.className = 'flex-1';
+				editBtn.innerHTML = `<and-icon name="edit-3" size="14" class="mr-2"></and-icon> Edit`;
+				editBtn.addEventListener('click', () => {
 					window.location.href = `/editor/edit?id=${prompt.id}`;
 				});
-				document.getElementById(`delete-${prompt.id}`)?.addEventListener('click', () => {
+
+				const deleteBtn = document.createElement('and-button');
+				deleteBtn.setAttribute('variant', 'ghost');
+				deleteBtn.setAttribute('size', 'sm');
+				deleteBtn.className = 'text-muted-foreground hover:text-destructive';
+				deleteBtn.innerHTML = `<and-icon name="trash-2" size="14"></and-icon>`;
+				deleteBtn.addEventListener('click', () => {
 					promptToDelete = prompt.id!;
 					const container = document.getElementById('modal-container');
 					if (container) container.classList.remove('hidden');
 					if (deleteModal) deleteModal.open = true;
 				});
+
+				footer.appendChild(editBtn);
+				footer.appendChild(deleteBtn);
+
+				card.appendChild(header);
+				card.appendChild(content);
+				card.appendChild(footer);
+				container.appendChild(card);
 			});
 		}
 
@@ -227,18 +244,3 @@ import Layout from '../layouts/Layout.astro';
 		init();
 	</script>
 </Layout>
-
-<style>
-	.line-clamp-1 {
-		display: -webkit-box;
-		-webkit-line-clamp: 1;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-	.line-clamp-4 {
-		display: -webkit-box;
-		-webkit-line-clamp: 4;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-</style>

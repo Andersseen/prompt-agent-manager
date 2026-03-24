@@ -1,0 +1,49 @@
+---
+import Logo from './Logo.astro';
+import ThemeToggle from '../ThemeToggle.astro';
+
+const navItems = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'dashboard', label: 'Dashboard', href: '/dashboard' },
+  { id: 'editor', label: 'New Prompt', href: '/editor' },
+];
+---
+
+<and-navbar 
+  id="main-nav" 
+  variant="glass" 
+  position="sticky" 
+  item-variant="underline"
+  minimal-breakpoint="768"
+  items={JSON.stringify(navItems)}
+>
+  <div slot="brand">
+    <Logo />
+  </div>
+  
+  <div slot="end">
+    <div class="flex items-center gap-2">
+      <ThemeToggle />
+    </div>
+  </div>
+</and-navbar>
+
+<script>
+  // Handle active item detection based on current path
+  const nav = document.getElementById('main-nav') as any;
+  if (nav) {
+    const currentPath = window.location.pathname;
+    const items = JSON.parse(nav.getAttribute('items') || '[]');
+    const activeItem = items.find((item: any) => 
+      item.href === currentPath || (currentPath.startsWith(item.href) && item.href !== '/')
+    );
+    if (activeItem) {
+      nav.activeItem = activeItem.id;
+    }
+
+    nav.addEventListener('navLinkClick', (e: any) => {
+       // Optional: handle client-side routing if using View Transitions
+       console.log('Navigating to:', e.detail.href);
+    });
+  }
+</script>
