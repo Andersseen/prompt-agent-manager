@@ -73,9 +73,9 @@ body {
   --color-ring: hsl(224, 76%, 48%);
 }
 
-/* Hide custom elements until they're defined to avoid FOUC */
+/* Ensure custom elements are visible even if not yet defined, but with a slight fade */
 :not(:defined) {
-  visibility: hidden;
+  opacity: 0.8;
 }
 
 /* Ensure common web components have basic block display */

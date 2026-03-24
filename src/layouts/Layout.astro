@@ -32,13 +32,15 @@ import '../styles/global.css';
 		</script>
 		
 		<script>
-			// Register all @andersseen web components for client-side use
-			import '@andersseen/web-components';
+			// Explicitly register all @andersseen web components
+			import '@andersseen/web-components/components/all';
 			import '@andersseen/web-components/dist/web-components/web-components.css';
 			import { registerIcons, COMPONENT_ICONS } from '@andersseen/icon';
 			
-			// Register icons globally
+			// Register icons for <and-icon>
 			registerIcons(COMPONENT_ICONS);
+
+			console.log('Web components initialized');
 		</script>
 	</head>
 	<body class="bg-background text-foreground antialiased selection:bg-primary/20">
