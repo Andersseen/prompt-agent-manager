@@ -7,14 +7,12 @@ import CTA from '../components/home/CTA.astro';
 ---
 
 <Layout title="AI Prompt Manager - Local-First Privacy" description="Create, manage, and store AI prompts and agent configurations locally in your browser. Your data never leaves your device.">
-	<main class="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-		<div class="mx-auto max-w-6xl px-6 py-16 sm:py-24">
+	<div class="py-12 md:py-20 lg:py-24">
       <Hero />
       <FeaturesGrid />
       <WhyLocal />
       <CTA />
-		</div>
-	</main>
+	</div>
 
 	<script>
 		document.getElementById('get-started-btn')?.addEventListener('andButtonClick', () => {

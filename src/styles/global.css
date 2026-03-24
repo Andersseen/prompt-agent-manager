@@ -72,3 +72,13 @@ body {
   --color-input: hsl(217, 33%, 22%);
   --color-ring: hsl(224, 76%, 48%);
 }
+
+/* Hide custom elements until they're defined to avoid FOUC */
+:not(:defined) {
+  visibility: hidden;
+}
+
+/* Ensure common web components have basic block display */
+and-button, and-card, and-input, and-tabs, and-modal, and-toast {
+  display: block;
+}
