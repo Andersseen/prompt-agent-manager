@@ -1,0 +1,156 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="New Prompt - AI Prompt Manager" description="Create a new AI prompt or agent configuration">
+	<and-toast id="toaster"></and-toast>
+
+	<div class="min-h-screen bg-slate-50">
+		<nav class="border-b border-slate-200 bg-white">
+			<div class="mx-auto max-w-5xl px-6 py-4">
+				<div class="flex items-center justify-between">
+					<div class="flex items-center gap-3">
+						<and-icon name="sparkles" size="28" color="hsl(222, 47%, 50%)"></and-icon>
+						<h1 class="text-2xl font-bold text-slate-900">New Prompt</h1>
+					</div>
+					<and-button href="/dashboard" variant="ghost" size="sm">
+						<and-icon slot="start" name="arrow-left" size="18"></and-icon>
+						Back to Dashboard
+					</and-button>
+				</div>
+			</div>
+		</nav>
+
+		<main class="mx-auto max-w-5xl px-6 py-8">
+			<and-card variant="elevated" padded>
+				<and-card-content>
+					<form id="prompt-form" class="space-y-6">
+						<div>
+							<label for="title-input" class="mb-2 block text-sm font-medium text-slate-900">
+								Title
+							</label>
+							<and-input
+								id="title-input"
+								type="text"
+								placeholder="Enter a descriptive title..."
+								required
+								custom-class="w-full"
+							></and-input>
+						</div>
+
+						<div>
+							<label class="mb-2 block text-sm font-medium text-slate-900">
+								Type
+							</label>
+							<div class="flex gap-4">
+								<label class="flex cursor-pointer items-center gap-2">
+									<input type="radio" name="type" value="prompt" checked class="h-4 w-4 text-blue-600" />
+									<span class="flex items-center gap-2 text-sm text-slate-700">
+										<and-icon name="file-text" size="16"></and-icon>
+										Prompt
+									</span>
+								</label>
+								<label class="flex cursor-pointer items-center gap-2">
+									<input type="radio" name="type" value="agent" class="h-4 w-4 text-blue-600" />
+									<span class="flex items-center gap-2 text-sm text-slate-700">
+										<and-icon name="cpu" size="16"></and-icon>
+										Agent
+									</span>
+								</label>
+							</div>
+						</div>
+
+						<div>
+							<div class="mb-2 flex items-center justify-between">
+								<label for="content-textarea" class="block text-sm font-medium text-slate-900">
+									Content
+								</label>
+								<and-tooltip content="Markdown formatting is supported" placement="left">
+									<and-badge variant="outline">
+										<and-icon slot="start" name="info" size="12"></and-icon>
+										Markdown
+									</and-badge>
+								</and-tooltip>
+							</div>
+							<textarea
+								id="content-textarea"
+								placeholder="Write your prompt or agent configuration here...&#10;&#10;You can use Markdown formatting:&#10;- **bold**, *italic*&#10;- # Headings&#10;- Lists&#10;- Code blocks"
+								rows="16"
+								required
+								class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+							></textarea>
+						</div>
+
+						<div class="flex justify-end gap-3 pt-4">
+							<and-button type="button" id="cancel-btn" variant="outline">
+								Cancel
+							</and-button>
+							<and-button type="submit" id="save-btn" variant="default" loading={false}>
+								<and-icon slot="start" name="save" size="18"></and-icon>
+								Save Prompt
+							</and-button>
+						</div>
+					</form>
+				</and-card-content>
+			</and-card>
+		</main>
+	</div>
+
+	<script>
+		import { createPrompt } from '../../db/operations';
+
+		const form = document.getElementById('prompt-form') as HTMLFormElement;
+		const titleInput = document.getElementById('title-input') as any;
+		const contentTextarea = document.getElementById('content-textarea') as HTMLTextAreaElement;
+		const saveBtn = document.getElementById('save-btn') as any;
+		const cancelBtn = document.getElementById('cancel-btn');
+		const toaster = document.getElementById('toaster') as any;
+
+		form?.addEventListener('submit', async (e) => {
+			e.preventDefault();
+
+			const title = titleInput?.value?.trim();
+			const content = contentTextarea?.value?.trim();
+			const typeRadio = form.querySelector('input[name="type"]:checked') as HTMLInputElement;
+			const type = typeRadio?.value as 'prompt' | 'agent';
+
+			if (!title || !content) {
+				await toaster?.present('Please fill in all required fields', 'warning');
+				return;
+			}
+
+			try {
+				if (saveBtn) saveBtn.loading = true;
+
+				await createPrompt({
+					title,
+					type,
+					content,
+					createdAt: new Date(),
+				});
+
+				await toaster?.present('Prompt saved successfully', 'success');
+
+				setTimeout(() => {
+					window.location.href = '/dashboard';
+				}, 500);
+			} catch (error) {
+				console.error('Error saving prompt:', error);
+				await toaster?.present('Failed to save prompt', 'error');
+				if (saveBtn) saveBtn.loading = false;
+			}
+		});
+
+		cancelBtn?.addEventListener('andButtonClick', () => {
+			window.location.href = '/dashboard';
+		});
+	</script>
+</Layout>
+
+<style>
+	textarea {
+		font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+		font-size: 14px;
+		line-height: 1.6;
+	}
+</style>

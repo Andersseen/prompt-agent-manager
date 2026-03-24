@@ -1,0 +1,145 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="AI Prompt Manager - Local-First Privacy" description="Create, manage, and store AI prompts and agent configurations locally in your browser. Your data never leaves your device.">
+	<main class="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+		<div class="mx-auto max-w-6xl px-6 py-16 sm:py-24">
+			<div class="text-center">
+				<div class="mx-auto mb-6 inline-block rounded-full bg-blue-100 px-4 py-2 text-sm font-medium text-blue-700">
+					🔒 100% Local & Private
+				</div>
+				<h1 class="mb-6 text-5xl font-bold tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
+					AI Prompt & Agent<br />Manager
+				</h1>
+				<p class="mx-auto mb-12 max-w-2xl text-xl text-slate-600 sm:text-2xl">
+					Create, organize, and manage your AI prompts and agent configurations with complete privacy.
+					All data stays in your browser.
+				</p>
+				<div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+					<and-button
+						id="get-started-btn"
+						variant="default"
+						size="lg"
+						custom-class="text-lg px-8 py-6"
+					>
+						Get Started
+						<and-icon slot="end" name="arrow-right" size="20"></and-icon>
+					</and-button>
+					<and-button
+						href="https://github.com"
+						variant="outline"
+						size="lg"
+						custom-class="text-lg px-8 py-6"
+					>
+						<and-icon slot="start" name="github" size="20"></and-icon>
+						View on GitHub
+					</and-button>
+				</div>
+			</div>
+
+			<div class="mt-24 grid gap-8 md:grid-cols-3">
+				<and-card variant="elevated" padded custom-class="text-center">
+					<and-card-content>
+						<div class="mb-4 flex justify-center">
+							<div class="rounded-full bg-blue-100 p-4">
+								<and-icon name="lock" size="32" color="hsl(222, 47%, 50%)"></and-icon>
+							</div>
+						</div>
+						<h3 class="mb-3 text-xl font-semibold text-slate-900">Privacy First</h3>
+						<p class="text-slate-600">
+							All your prompts and agents are stored locally in your browser using IndexedDB.
+							No servers, no tracking, no data leaks.
+						</p>
+					</and-card-content>
+				</and-card>
+
+				<and-card variant="elevated" padded custom-class="text-center">
+					<and-card-content>
+						<div class="mb-4 flex justify-center">
+							<div class="rounded-full bg-green-100 p-4">
+								<and-icon name="zap" size="32" color="hsl(142, 76%, 36%)"></and-icon>
+							</div>
+						</div>
+						<h3 class="mb-3 text-xl font-semibold text-slate-900">Lightning Fast</h3>
+						<p class="text-slate-600">
+							Instant access to your prompts with no network latency.
+							Work offline anytime, anywhere.
+						</p>
+					</and-card-content>
+				</and-card>
+
+				<and-card variant="elevated" padded custom-class="text-center">
+					<and-card-content>
+						<div class="mb-4 flex justify-center">
+							<div class="rounded-full bg-purple-100 p-4">
+								<and-icon name="edit-3" size="32" color="hsl(271, 91%, 65%)"></and-icon>
+							</div>
+						</div>
+						<h3 class="mb-3 text-xl font-semibold text-slate-900">Markdown Support</h3>
+						<p class="text-slate-600">
+							Write and format your prompts using Markdown for better organization and readability.
+						</p>
+					</and-card-content>
+				</and-card>
+			</div>
+
+			<div class="mt-24">
+				<h2 class="mb-12 text-center text-3xl font-bold text-slate-900 sm:text-4xl">
+					Why Local-First?
+				</h2>
+				<div class="grid gap-12 md:grid-cols-2">
+					<div>
+						<and-card variant="outline" padded>
+							<and-card-content>
+								<h3 class="mb-3 text-xl font-semibold text-slate-900">Complete Privacy</h3>
+								<p class="mb-4 text-slate-600">
+									Your AI prompts and agent configurations may contain sensitive information, business logic,
+									or proprietary knowledge. With a local-first approach, your data never leaves your device,
+									ensuring complete privacy and security.
+								</p>
+								<and-badge variant="secondary">Zero Cloud Storage</and-badge>
+							</and-card-content>
+						</and-card>
+					</div>
+					<div>
+						<and-card variant="outline" padded>
+							<and-card-content>
+								<h3 class="mb-3 text-xl font-semibold text-slate-900">Always Available</h3>
+								<p class="mb-4 text-slate-600">
+									No internet connection? No problem. All your prompts are stored locally in IndexedDB,
+									making them accessible even when you're offline. Work from anywhere without worrying
+									about connectivity.
+								</p>
+								<and-badge variant="secondary">Offline-Ready</and-badge>
+							</and-card-content>
+						</and-card>
+					</div>
+				</div>
+			</div>
+
+			<div class="mt-24 text-center">
+				<p class="mb-6 text-lg text-slate-600">
+					Ready to take control of your AI workflow?
+				</p>
+				<and-button
+					id="get-started-footer-btn"
+					variant="default"
+					size="lg"
+				>
+					Start Managing Prompts Now
+				</and-button>
+			</div>
+		</div>
+	</main>
+
+	<script>
+		document.getElementById('get-started-btn')?.addEventListener('andButtonClick', () => {
+			window.location.href = '/dashboard';
+		});
+
+		document.getElementById('get-started-footer-btn')?.addEventListener('andButtonClick', () => {
+			window.location.href = '/dashboard';
+		});
+	</script>
+</Layout>
