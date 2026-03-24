@@ -4,10 +4,10 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout title="Dashboard - AI Prompt Manager" description="Manage your AI prompts and agent configurations">
 	<and-toast id="toaster"></and-toast>
-	<and-modal id="delete-modal">
+	<and-modal id="delete-modal" class="hidden">
 		<div class="p-6">
-			<h2 class="mb-4 text-2xl font-bold text-slate-900">Confirm Delete</h2>
-			<p class="mb-6 text-slate-600">
+			<h2 class="mb-4 text-2xl font-bold">Confirm Delete</h2>
+			<p class="mb-6 text-muted-foreground">
 				Are you sure you want to delete this item? This action cannot be undone.
 			</p>
 			<div class="flex justify-end gap-3">
@@ -21,14 +21,18 @@ import Layout from '../layouts/Layout.astro';
 		</div>
 	</and-modal>
 
-	<div class="min-h-screen bg-slate-50">
+	<div class="min-h-screen bg-background text-foreground">
 
 		<main class="mx-auto max-w-7xl px-6 py-8">
 			<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
-					<h2 class="text-3xl font-bold text-slate-900">Your Prompts & Agents</h2>
-					<p class="mt-1 text-slate-600" id="items-count">Loading...</p>
+					<h2 class="text-3xl font-bold">Your Prompts & Agents</h2>
+					<p class="mt-1 text-muted-foreground" id="items-count">Loading...</p>
 				</div>
+				<and-button id="new-prompt-btn" variant="default">
+					<and-icon slot="start" name="plus" size="18"></and-icon>
+					New Prompt
+				</and-button>
 			</div>
 
 			<div class="mb-6">
@@ -53,15 +57,15 @@ import Layout from '../layouts/Layout.astro';
 			<div id="prompts-container" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 			</div>
 
-			<div id="empty-state" class="hidden py-24 text-center">
-				<div class="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-slate-100">
-					<and-icon name="inbox" size="48" color="hsl(215, 16%, 47%)"></and-icon>
+			<div id="empty-state" class="hidden py-32 text-center">
+				<div class="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-secondary">
+					<and-icon name="inbox" size="48" class="text-muted-foreground"></and-icon>
 				</div>
-				<h3 class="mb-2 text-xl font-semibold text-slate-900">No prompts yet</h3>
-				<p class="mb-6 text-slate-600">
+				<h3 class="mb-2 text-xl font-semibold">No prompts yet</h3>
+				<p class="mb-6 text-muted-foreground">
 					Get started by creating your first AI prompt or agent configuration.
 				</p>
-				<and-button id="empty-new-btn" variant="default">
+				<and-button id="empty-new-btn" variant="default" size="lg">
 					<and-icon slot="start" name="plus" size="18"></and-icon>
 					Create Your First Prompt
 				</and-button>
@@ -141,31 +145,31 @@ import Layout from '../layouts/Layout.astro';
 				? prompt.content.substring(0, 150) + '...'
 				: prompt.content;
 
-			const typeColor = prompt.type === 'agent' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700';
-			const typeIcon = prompt.type === 'agent' ? 'cpu' : 'file-text';
+			const badgeVariant = prompt.type === 'agent' ? 'secondary' : 'outline';
+			const typeColor = prompt.type === 'agent' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground';
 
 			return `
 				<and-card variant="elevated" padded>
 					<and-card-header>
 						<div class="mb-3 flex items-start justify-between">
-							<and-card-title>${escapeHtml(prompt.title)}</and-card-title>
-							<and-badge variant="secondary" custom-class="${typeColor}">
+							<and-card-title class="text-lg font-bold">${escapeHtml(prompt.title)}</and-card-title>
+							<and-badge variant="${badgeVariant}" class="${typeColor} capitalize">
 								${prompt.type}
 							</and-badge>
 						</div>
 						<and-card-description>
-							<div class="flex items-center gap-2 text-sm text-slate-500">
+							<div class="flex items-center gap-2 text-xs text-muted-foreground">
 								<and-icon name="calendar" size="14"></and-icon>
 								${date}
 							</div>
 						</and-card-description>
 					</and-card-header>
-					<and-card-content>
-						<p class="line-clamp-3 text-sm text-slate-600">${escapeHtml(contentPreview)}</p>
+					<and-card-content class="mt-2">
+						<p class="line-clamp-3 text-sm text-muted-foreground leading-relaxed">${escapeHtml(contentPreview)}</p>
 					</and-card-content>
-					<and-card-footer>
-						<div class="flex gap-2">
-							<and-button id="edit-${prompt.id}" variant="outline" size="sm" custom-class="flex-1">
+					<and-card-footer class="mt-4 pt-4 border-t border-border">
+						<div class="flex gap-2 w-full">
+							<and-button id="edit-${prompt.id}" variant="outline" size="sm" class="flex-1">
 								<and-icon slot="start" name="edit-2" size="14"></and-icon>
 								Edit
 							</and-button>
