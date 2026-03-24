@@ -1,0 +1,13 @@
+---
+interface Props {
+  href?: string;
+}
+
+const { href = "/" } = Astro.props;
+---
+
+<div class="flex items-center gap-2">
+  <a href={href} class="text-xl font-bold tracking-tight text-foreground">
+    Prompt<span class="text-primary">Manager</span>
+  </a>
+</div>

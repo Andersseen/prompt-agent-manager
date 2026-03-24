@@ -1,0 +1,61 @@
+---
+import ThemeToggle from '../ThemeToggle.astro';
+import NavLink from './NavLink.astro';
+
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  items: NavItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="flex items-center gap-2">
+  <ThemeToggle />
+  <button 
+    id="mobile-menu-toggle"
+    type="button" 
+    class="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors" 
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+  >
+    <span class="sr-only">Open main menu</span>
+    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+    </svg>
+  </button>
+</div>
+
+<!-- Mobile menu, show/hide based on menu state. -->
+<div class="hidden" id="mobile-menu">
+  <div class="fixed inset-x-0 top-16 z-50 mt-px border-b border-border bg-background p-4 shadow-lg">
+    <div class="flex flex-col gap-2">
+      {items.map((item) => (
+        <NavLink href={item.href} label={item.label} />
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  const toggle = document.getElementById('mobile-menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  
+  if (toggle && menu) {
+    toggle.addEventListener('click', () => {
+      const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+      const newState = !isExpanded;
+      
+      toggle.setAttribute('aria-expanded', newState.toString());
+      if (newState) {
+        menu.classList.remove('hidden');
+      } else {
+        menu.classList.add('hidden');
+      }
+    });
+  }
+</script>

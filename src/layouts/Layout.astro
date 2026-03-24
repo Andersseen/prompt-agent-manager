@@ -7,6 +7,7 @@ interface Props {
 const { title = 'AI Prompt Manager', description = 'Local-first AI prompt and agent manager' } = Astro.props;
 
 import Navbar from '../components/Navbar.astro';
+import '../styles/global.css';
 ---
 
 <!doctype html>
@@ -43,8 +44,6 @@ import Navbar from '../components/Navbar.astro';
 </html>
 
 <style is:global>
-	@import '../styles/global.css';
-
 	html,
 	body {
 		margin: 0;
